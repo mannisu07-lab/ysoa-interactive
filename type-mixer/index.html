@@ -318,7 +318,7 @@ requestAnimationFrame(frame);
 (()=>{
  const body=document.body,button=document.getElementById('ui-toggle'),ed=document.getElementById('ed');
  function sync(){const hidden=body.classList.contains('ui-hidden');if(button){button.textContent=hidden?'F1 · SHOW CONTROLS':'F1 · HIDE CONTROLS';button.setAttribute('aria-expanded',String(!hidden))}if(ed){ed.textContent=hidden?'Show Controls':'Hide Controls';ed.className=hidden?'on':''}}
- function toggle(){body.classList.toggle('ui-hidden');sync()}
+ function toggle(){body.classList.toggle('ui-hidden');sync();requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))}
  if(button)button.addEventListener('click',toggle);
  if(ed)ed.addEventListener('click',toggle);
  window.addEventListener('keydown',e=>{if(String(e.key).toLowerCase()!=='f1'||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();toggle()},true);
