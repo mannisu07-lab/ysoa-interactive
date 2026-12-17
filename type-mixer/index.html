@@ -74,6 +74,14 @@ main>.edit:not(.hd),main>.con{border:1px solid var(--ln);background:rgba(255,255
 body.ui-hidden main>.edit,body.ui-hidden main>.con{display:none!important}
 #ui-toggle{position:fixed;z-index:5;top:10px;right:10px;border:1px solid #111;background:rgba(255,255,255,.94);color:#111;border-radius:0;padding:5px 8px;font:11px/1.3 var(--font);letter-spacing:.08em;cursor:pointer;backdrop-filter:blur(8px)}
 #ui-toggle:hover{background:#111;color:#fff}
+
+/* Keep the specimen canvas inside the area left beside the controls drawer. */
+main{box-sizing:border-box}
+body:not(.ui-hidden) #wrap{right:376px;width:calc(100vw - 376px)}
+@media(max-width:760px){
+  main{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:clamp(220px,40vh,380px);}
+  body:not(.ui-hidden) #wrap{inset:0 0 clamp(220px,40vh,380px) 0;width:100vw;height:calc(100vh - clamp(220px,40vh,380px))}
+}
 </style></head><body><div id="app"><main id="controls">
 <h2 class="edit hd">Spin Type · Typographic Mixer</h2>
 <div id="wrap"><canvas id="st"></canvas><div id="empty-prompt">TYPE A LETTER TO BEGIN · F1 FOR CONTROLS</div><div id="tape-hint">CLICK TWO REELS TO CONNECT</div></div>
@@ -203,7 +211,7 @@ function disc(x,cx,cy,R,c,flash){x.save();x.translate(cx,cy);x.fillStyle=DISC;x.
 /* ---- stage (typography) ---- */
 const st=$('st'),sg=st.getContext('2d'),G={};
 function lay(){G.sw=K.size*(1+K.trk);G.rh=K.size*(1+K.lead);const L=Math.max(8,...tracks.map(t=>t.text.length)),w=Math.ceil(GUT+L*G.sw+12),h=Math.ceil(tracks.length*G.rh+8);
- G.s=Math.max(.05,Math.min((innerWidth-32)/w,(innerHeight-32)/h));G.w=w;G.h=h;const dpr=Math.max(1,Math.min(2,devicePixelRatio||1));G.pixel=G.s*dpr;const bw=Math.round(w*G.pixel),bh=Math.round(h*G.pixel);if(st.width!==bw||st.height!==bh){st.width=bw;st.height=bh}st.style.width=(w*G.s)+'px';st.style.height=(h*G.s)+'px'}
+ const stageBox=$('wrap').getBoundingClientRect();G.s=Math.max(.05,Math.min((stageBox.width-32)/w,(stageBox.height-32)/h));G.w=w;G.h=h;const dpr=Math.max(1,Math.min(2,devicePixelRatio||1));G.pixel=G.s*dpr;const bw=Math.round(w*G.pixel),bh=Math.round(h*G.pixel);if(st.width!==bw||st.height!==bh){st.width=bw;st.height=bh}st.style.width=(w*G.s)+'px';st.style.height=(h*G.s)+'px'}
 addEventListener('resize',lay);
 function tapeCenter(p){const tr=tracks[p.t];if(!tr)return null;return{x:GUT+p.i*G.sw+G.sw/2,y:4+p.t*G.rh+G.rh/2-tr.p.base*K.size*.05}}
 function drawTape(ctx,t){const a=tapeCenter(t.a),b=tapeCenter(t.b);if(!a||!b)return;const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<1)return;const ux=dx/len,uy=dy/len,nx=-uy,ny=ux,r=K.size*.45*.9,theta=Math.atan2(uy,ux);ctx.save();ctx.beginPath();ctx.moveTo(a.x+nx*r,a.y+ny*r);ctx.lineTo(b.x+nx*r,b.y+ny*r);ctx.arc(b.x,b.y,r,theta+Math.PI/2,theta-Math.PI/2,true);ctx.lineTo(a.x-nx*r,a.y-ny*r);ctx.arc(a.x,a.y,r,theta-Math.PI/2,theta+Math.PI/2,true);ctx.closePath();ctx.setLineDash([]);ctx.lineDashOffset=0;ctx.strokeStyle=t.auto?'#111':'#555';ctx.lineWidth=1/G.s;ctx.stroke();ctx.restore()}
