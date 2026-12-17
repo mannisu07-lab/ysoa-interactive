@@ -82,6 +82,12 @@ body:not(.ui-hidden) #wrap{right:376px;width:calc(100vw - 376px)}
   main{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:clamp(220px,40vh,380px);}
   body:not(.ui-hidden) #wrap{inset:0 0 clamp(220px,40vh,380px) 0;width:100vw;height:calc(100vh - clamp(220px,40vh,380px))}
 }
+
+.glyph-fold>summary{list-style:none;cursor:pointer;user-select:none}
+.glyph-fold>summary::-webkit-details-marker{display:none}
+.glyph-fold>summary::after{content:"＋";float:right}
+.glyph-fold[open]>summary::after{content:"−"}
+.glyph-fold[open]>summary{margin-bottom:8px}
 </style></head><body><div id="app"><main id="controls">
 <h2 class="edit hd">Spin Type · Typographic Mixer</h2>
 <div id="wrap"><canvas id="st"></canvas><div id="empty-prompt">TYPE A LETTER TO BEGIN · F1 FOR CONTROLS</div><div id="tape-hint">CLICK TWO REELS TO CONNECT</div></div>
@@ -94,20 +100,22 @@ body:not(.ui-hidden) #wrap{right:376px;width:calc(100vw - 376px)}
 <div class="row" id="tk" style="gap:2px"></div>
 <small>X axis = time (one step = an eighth note), Y axis = tracks. Space = rest, Enter = new track, Backspace deletes. Click a row on the stage to select that track. Raising the baseline also transposes the track (in semitones).</small></div>
 
-<div class="edit"><h3>Keyboard</h3><div class="row"><label><input type="checkbox" id="pt" checked> Clicking a key also types</label></div><div id="kb"></div>
-<small>Square dot = has sample; ◔ = glyph drawn.</small></div>
-
-<div class="edit"><h3>② Draw glyph · Current key <b id="sel">A</b></h3><small id="tape-help">Complete every letter in a word to loop its first and last reels. Click any two reels to connect or disconnect them.</small>
-<div class="row" id="modes"></div><canvas id="c" class="e" width="920" height="920"></canvas>
-<div class="row"><button id="cl1">Clear glyph</button><button id="inv">Invert</button><button id="dsv">Export draft JSON</button><button id="dld">Import draft JSON</button></div>
-<div class="row"><label>Font name <input id="fn" class="n" value="SpinGrid"></label><button id="pre">Preview font</button><button id="sv" class="on">Save OTF</button></div><div id="fp"></div></div>
-
-<div class="edit"><h3>③ Sampling (current key)</h3>
+<div class="edit"><h3>② Sampling (current key)</h3>
 <div class="row"><button id="mic">● Mic</button><button id="tab">● Tab audio</button><button id="imp">📁 Import</button><button id="del">Clear</button></div>
 <canvas id="wv" width="600" height="90"></canvas>
 <div class="row"><div id="k_n"></div><div id="k_k"></div><label><input type="checkbox" id="rr"> Cycle slices per keypress</label><button id="pv">Audition</button></div>
-<small>Drag the handles at both ends of the waveform to trim. With slices &gt; 1 the trimmed region is split evenly; lock one slice or cycle through them. Set a track’s instrument to “Sample” for your own recordings and imports, or “Built-in” to play the bundled a–z samples (one per key, transposed by the track’s Base knob).</small>
+<small>Drag the handles at both ends of the waveform to trim. With slices &gt; 1 the trimmed region is split evenly; lock one slice or cycle through them. Record or import sounds for the current key, trim them, split them into slices, and audition them here. Choose “Built-in” to play the bundled a–z samples (one per key, transposed by the track’s Base knob).</small>
 <input id="file" type="file" accept="audio/*" hidden><input id="dfile" type="file" accept=".json,application/json" hidden></div>
+
+<div class="edit"><h3>Keyboard</h3><div class="row"><label><input type="checkbox" id="pt" checked> Clicking a key also types</label></div><div id="kb"></div>
+<small>Square dot = has sample; ◔ = glyph drawn.</small></div>
+
+<details class="edit glyph-fold"><summary class="hd">③ Draw glyph · Current key <b id="sel">A</b></summary><small id="tape-help">Complete every letter in a word to loop its first and last reels. Click any two reels to connect or disconnect them.</small>
+<div class="row" id="modes"></div><canvas id="c" class="e" width="920" height="920"></canvas>
+<div class="row"><button id="cl1">Clear glyph</button><button id="inv">Invert</button><button id="dsv">Export draft JSON</button><button id="dld">Import draft JSON</button></div>
+<div class="row"><label>Font name <input id="fn" class="n" value="SpinGrid"></label><button id="pre">Preview font</button><button id="sv" class="on">Save OTF</button></div><div id="fp"></div></details>
+
+
 <small id="msg">Glyphs autosave in this browser and can be exported as a JSON draft. Samples and tracks live only in the current session.</small>
 </main><button id="ui-toggle" type="button" aria-controls="controls" aria-expanded="true">F1 · HIDE CONTROLS</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js"></script>
@@ -118,7 +126,7 @@ const $=id=>document.getElementById(id),msg=t=>$('msg').textContent=t;
 const W=920,C=W/2,RO=C-14,RI=RO*.16,TAU=Math.PI*2;
 const ORDER="ZXCVBNMASDFGHJKLQWERTYUIOP",ROWS=["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"],ALPHA="ABCDEFGHIJKLMNOPQRSTUVWXYZ",NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const scales={'MinPent':[0,3,5,7,10],'Major':[0,2,4,5,7,9,11],'Minor':[0,2,3,5,7,8,10],'Chroma':[0,1,2,3,4,5,6,7,8,9,10,11]},SCN=Object.keys(scales);
-const INST=[['piano','Piano'],['drums','Drums'],['bass','Bass'],['guitar','Guitar'],['strings','Strings'],['synth','Synth'],['bank','Built-in'],['sample','Sample']],INAME=Object.fromEntries(INST);
+const INST=[['drums','Drums'],['bass','Bass'],['bank','Built-in']],INAME=Object.fromEntries(INST);
 let scale=0,sel='A',emode='brick',samples={},rec=null,playing=false,rpm=33.33,bpm=120,rm='rigid',ang=0,DISC='#000',MUT='#777',FG='#111',HOT='#111',SIG='#ff3b2d',lastT=-1e9;
 const K={size:56,trk:.15,lead:.1},GUT=70,seq={on:false,step:0,vis:-1,next:0};
 /* ---- knobs ---- */
@@ -166,7 +174,7 @@ function setP(t,k,v){t.p[k]=v;const c=t.ch;if(k==='vol')applyMix();else if(k==='
  else if(k==='cut')c.lp.frequency.value=200*Math.pow(90,v);else if(k==='drive')c.ws.curve=v>.01?curve(v):null;else if(k==='dmix')c.dw.gain.value=v;else if(k==='dtime')c.dly.delayTime.value=v}
 function applyMix(){const so=tracks.some(t=>t.solo);tracks.forEach(t=>t.ch.vol.gain.value=(!t.mute&&(!so||t.solo))?t.p.vol:0)}
 const tracks=[];let cur=0,reverse=false,manualTapes=[],tapePick=null;
-function newTrack(i='piano'){const t={text:'',inst:i,mute:false,solo:false,ch:mkChain(),p:{vol:.8,pan:0,lo:0,mid:0,hi:0,cut:1,drive:0,dmix:0,dtime:.3,base:0}};for(const k in t.p)setP(t,k,t.p[k]);return t}
+function newTrack(i='bank'){const t={text:'',inst:i,mute:false,solo:false,ch:mkChain(),p:{vol:.8,pan:0,lo:0,mid:0,hi:0,cut:1,drive:0,dmix:0,dtime:.3,base:0}};for(const k in t.p)setP(t,k,t.p[k]);return t}
 function addTrack(){tracks.push(newTrack());cur=tracks.length-1;lay();sync()}
 function trig(t,c,when){if(t.inst==='bank')playBank(t,c,when);else if(t.inst==='sample')playSample(c,when,t.ch.in);else inst(t.inst,midi(c)+t.p.base,when,t.ch.in,ORDER.indexOf(c));const p=$('k'+c);if(p){p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),110)}}
 /* ---- sequencer ---- */
@@ -231,7 +239,7 @@ function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;if(playing)ang+=(re
 /* ---- track panel ---- */
 const TK=[['vol','Vol',0,1],['pan','Pan',-1,1],['lo','Low',-12,12],['mid','Mid',-12,12],['hi','High',-12,12],['cut','Filter',0,1],['drive','Drive',0,1],['dmix','Delay',0,1],['dtime','D.Time',.05,.8],['base','Base',-12,12,1]],tk={};
 TK.forEach(([k,l,mn,mx,sp])=>{const h=document.createElement('div');$('tk').appendChild(h);tk[k]=knob(h,{label:l,min:mn,max:mx,step:sp||0,val:k==='vol'?.8:k==='cut'?1:k==='dtime'?.3:0,on:v=>{setP(tracks[cur],k,v);if(k==='base')lay()}})});
-function sync(){const t=tracks[cur];TK.forEach(([k])=>tk[k].set(t.p[k]));$('tm').className=t.mute?'on':'';$('ts').className=t.solo?'on':'';
+function sync(){tracks.forEach(t=>{if(!INAME[t.inst])t.inst='bank'});const t=tracks[cur];TK.forEach(([k])=>tk[k].set(t.p[k]));$('tm').className=t.mute?'on':'';$('ts').className=t.solo?'on':'';
  const ib=$('ib');ib.innerHTML='';INST.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;if(t.inst===k)b.className='on';b.onclick=()=>{t.inst=k;sync()};ib.appendChild(b)})}
 $('ta').onclick=addTrack;$('td').onclick=()=>{if(tracks.length<2)return;const gone=cur,t=tracks.splice(cur,1)[0];manualTapes=manualTapes.filter(x=>x.a.t!==gone&&x.b.t!==gone).map(x=>({a:{...x.a,t:x.a.t>gone?x.a.t-1:x.a.t},b:{...x.b,t:x.b.t>gone?x.b.t-1:x.b.t},auto:false}));t.ch.vol.disconnect();t.ch.dw.disconnect();cur=Math.max(0,cur-1);applyMix();lay();sync()};
 $('tm').onclick=()=>{tracks[cur].mute=!tracks[cur].mute;applyMix();sync()};$('ts').onclick=()=>{tracks[cur].solo=!tracks[cur].solo;applyMix();sync()};$('tc').onclick=()=>{tracks[cur].text='';lay()};
